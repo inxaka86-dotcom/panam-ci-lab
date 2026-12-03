@@ -11,12 +11,11 @@ def tokens(text: str) -> list[str]:
 
 def score_documents(query: str, documents: list[str]) -> list[float]:
     q = sorted(set(tokens(query)))
-    docs = [tokens(text) for text in documents]
+    docs = [Counter(tokens(text)) for text in documents]
     n = max(1, len(docs))
-    df = {term: sum(term in set(doc) for doc in docs) for term in q}
+    df = {term: sum(term in counts for counts in docs) for term in q}
     out = []
-    for doc in docs:
-        counts = Counter(doc)
+    for counts in docs:
         score = 0.0
         for term in q:
             tf = counts.get(term, 0)
