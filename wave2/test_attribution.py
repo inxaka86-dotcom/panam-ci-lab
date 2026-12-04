@@ -8,6 +8,14 @@ class AttributionTests(unittest.TestCase):
         item = Observation("alpha", True, 2.0, 4.0, 0)
         self.assertEqual(attribution_score(item), 1.0)
 
+    def test_rejects_non_finite_scores(self):
+        for invalid in (float("nan"), float("inf"), float("-inf")):
+            for freshness, confidence in ((invalid, 0.5), (0.5, invalid)):
+                with self.subTest(freshness=freshness, confidence=confidence):
+                    item = Observation("alpha", True, freshness, confidence)
+                    with self.assertRaisesRegex(ValueError, "must be finite"):
+                        attribution_score(item)
+
     def test_retry_penalty_is_deterministic(self):
         base = Observation("alpha", True, 0.8, 0.9, 0)
         retried = Observation("alpha", True, 0.8, 0.9, 2)

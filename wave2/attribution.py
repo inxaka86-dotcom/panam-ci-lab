@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 
 
 @dataclass(frozen=True)
@@ -13,9 +14,12 @@ class Observation:
 
 
 def attribution_score(item: Observation) -> float:
-    """Deterministic synthetic attribution score in [0, 1]."""
-    freshness = min(max(float(item.freshness), 0.0), 1.0)
-    confidence = min(max(float(item.confidence), 0.0), 1.0)
+    """Score finite inputs deterministically in [0, 1]."""
+    freshness, confidence = float(item.freshness), float(item.confidence)
+    if not isfinite(freshness) or not isfinite(confidence):
+        raise ValueError("freshness and confidence must be finite")
+    freshness = min(max(freshness, 0.0), 1.0)
+    confidence = min(max(confidence, 0.0), 1.0)
     exact = 1.0 if item.exact_match else 0.0
     retry_penalty = min(max(int(item.retry_count), 0), 5) * 0.03
     score = (0.50 * exact) + (0.30 * confidence) + (0.20 * freshness) - retry_penalty
